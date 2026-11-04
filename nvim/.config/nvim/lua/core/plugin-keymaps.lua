@@ -99,6 +99,10 @@ vim.api.nvim_create_autocmd("LspDetach", {
 local servers = { "clangd", "neocmakelsp", "lua_ls", "texlab", "ltex_plus", "pyright", "ruff" }
 
 vim.keymap.set("n", "<leader>ls", function()
+    -- The server configs only exist once lspconfig has loaded, which a buffer
+    -- without a file (like the one at startup) never triggers
+    require("lazy").load({ plugins = { "nvim-lspconfig" } })
+
     -- Toggle the global enable state (do not infer it from attached clients,
     -- which keep being listed for a few seconds while they shut down)
     local enable = not vim.iter(servers):any(vim.lsp.is_enabled)
