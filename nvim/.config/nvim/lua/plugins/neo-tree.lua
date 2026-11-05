@@ -1,6 +1,8 @@
 return {
     "nvim-neo-tree/neo-tree.nvim",
-    cmd = "Neotree",
+    -- Not lazy-loaded: neo-tree tracks the windows you visit from startup (to open files
+    -- in the last one), and when loaded on :Neotree the first file went to the wrong window
+    lazy = false,
     dependencies = {
         "nvim-lua/plenary.nvim",
         "MunifTanjim/nui.nvim",

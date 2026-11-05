@@ -1,0 +1,17 @@
+Known problems to work on (November 2026)
+
+scrollEOF flashing in files with long wrapped lines (lua/plugins/scrolleof.lua)
+  Problem: in a LaTeX file whose paragraphs wrap over several screen rows, the
+  view flashes while editing. scrollEOF's end-of-file padding moves topline down
+  by as many lines as the cursor is screen rows short of the centre; with wrapped
+  lines that overshoots, Neovim's own scrolloff scrolls back, and both scrolls get
+  drawn. Measured in a 100x40 pty: typing in the last paragraph caused two scrolls
+  (there and back) per key, with the cursor left on the bottom row; moving through
+  long paragraphs mid-file made the view step back and forth (it also fires there,
+  since wrapped lines keep the cursor a row or two off centre).
+  Tried: replacing scrollEOF's padding autocmds with one that only acts once the
+  last line is on screen and picks the topline with nvim_win_text_height (whole
+  lines; smoothscroll's partial lines misbehave with 'linebreak'). No back-and-forth
+  scrolls in the tests, but it felt worse in real use, so it was reverted.
+  Ideas: "tex" in disabled_filetypes (no flashing, but no centring at the end of
+  the file); or wait for Neovim 0.13's 'scrolloffpad' (see WORKAROUNDS.txt).
