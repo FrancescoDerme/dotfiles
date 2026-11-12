@@ -59,6 +59,9 @@ return {
             submit = {
                 command = 'cd ~/dotfiles/private && submitter "$(URL)" "$(LANG)" "$(FABSPATH)"',
 
+                -- Temporary: dump submitter's raw output, to check AtCoder verdicts parse.
+                log_file = "~/.local/state/nvim/tuna-submit.log",
+
                 -- Verdict colors, matching the statusline palette rather than
                 -- the plugin's default highlight groups.
                 verdict_highlight = {
@@ -67,15 +70,6 @@ return {
                     partial = { fg = "#ECBE7B" },
                     rejected = { fg = "#ff6c6b" },
                     error = { fg = "#ff6c6b" },
-                },
-
-                -- Hand off to the browser for AtCoder.
-                -- The browser provider opens the submit page with the task
-                -- preselected and copies the source to the system clipboard.
-                judges = {
-                    atcoder = {
-                        provider = "browser",
-                    },
                 },
             },
 
