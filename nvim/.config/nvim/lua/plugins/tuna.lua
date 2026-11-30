@@ -72,13 +72,13 @@ return {
 
             -- Algorithms library for `:Tuna lib`.
             library = {
-                path = "~/cp/snippets",
+                path = "~/cp/library",
             },
 
-            -- The library is tested with tuna (testcases in ~/cp/snippets/tests), which
+            -- The library is tested with tuna (testcases in ~/cp/library/tests), which
             -- would otherwise make its files look like problems in `:Tuna go` and the menu.
             recent = {
-                ignored_directories = { "~/cp/snippets" },
+                ignored_directories = { "~/cp/library" },
             },
 
             -- The whole default keymap set under <leader>t (buffer-local for what is
