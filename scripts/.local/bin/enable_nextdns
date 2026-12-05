@@ -11,7 +11,10 @@ else
     exit 1
 fi
 
-sudo tee /etc/systemd/resolved.conf > /dev/null <<EOL
+# Drop-in file, so the package-owned /etc/systemd/resolved.conf is never modified
+# (avoids apt "modified config file" prompts on upgrades)
+sudo mkdir -p /etc/systemd/resolved.conf.d
+sudo tee /etc/systemd/resolved.conf.d/nextdns.conf > /dev/null <<EOL
 [Resolve]
 DNS=45.90.28.0#${ID}.dns.nextdns.io
 DNS=2a07:a8c0::#${ID}.dns.nextdns.io
