@@ -3,10 +3,88 @@ vim.keymap.set("n", "<leader>e", "<cmd>Neotree filesystem toggle left<CR>", { de
 
 -- Telescope
 vim.keymap.set("n", "<leader>fd", "<cmd>Telescope live_grep<CR>", { desc = "Text in directory" })
+-- Entries for current_buffer_fuzzy_find, syntax highlighted like telescope's own. Telescope
+-- highlights every character separately, which takes seconds to draw on buffers with long
+-- highlighted lines (e.g. markdown notes), this highlights each run of same-colored characters
+local function buffer_lines_entry_maker(bufnr)
+    local make_entry = require("telescope.make_entry")
+    local displayer = require("telescope.pickers.entry_display").create({
+        separator = " │ ",
+        items = { { width = 5 }, { remaining = true } },
+    })
+
+    -- Highlight group of each character (0-based column) of each line, later captures winning
+    local char_hls = {}
+    local lang = vim.treesitter.language.get_lang(vim.bo[bufnr].filetype)
+    local ok, parser = pcall(vim.treesitter.get_parser, bufnr, lang)
+    local query = ok and parser and vim.treesitter.query.get(parser:lang(), "highlights")
+    if query then
+        local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+        for id, node in query:iter_captures(parser:parse()[1]:root(), bufnr, 0, -1) do
+            local hl = "@" .. query.captures[id]
+            local row1, col1, row2, col2 = node:range()
+            for row = row1, row2 do
+                local line = lines[row + 1] or ""
+                local line_hls = char_hls[row + 1] or {}
+                char_hls[row + 1] = line_hls
+                local first = row == row1 and col1 or 0
+                local last = row == row2 and math.min(col2, #line) or #line
+                for col = first, last - 1 do
+                    line_hls[col] = hl
+                end
+            end
+        end
+    end
+
+    local function line_highlights(lnum, text)
+        local line_hls = char_hls[lnum]
+        if not line_hls then
+            return {}
+        end
+        local runs = {}
+        local col = 0
+        while col < #text do
+            local hl = line_hls[col]
+            local stop = col + 1
+            while stop < #text and line_hls[stop] == hl do
+                stop = stop + 1
+            end
+            if hl then
+                table.insert(runs, { { col, stop }, hl })
+            end
+            col = stop
+        end
+        return runs
+    end
+
+    local function make_display(entry)
+        return displayer({
+            { entry.lnum, "TelescopeResultsSpecialComment" },
+            {
+                entry.text,
+                function()
+                    return line_highlights(entry.lnum, entry.text)
+                end,
+            },
+        })
+    end
+
+    return function(line)
+        return make_entry.set_default_entry_mt({
+            ordinal = line.text,
+            display = make_display,
+            filename = line.filename,
+            lnum = line.lnum,
+            text = line.text,
+        }, {})
+    end
+end
+
 vim.keymap.set("n", "<leader>fb", function()
     -- Exact matching, fuzzy would match letters scattered across different words
     require("telescope.builtin").current_buffer_fuzzy_find({
         sorter = require("telescope").extensions.fzf.native_fzf_sorter({ fuzzy = false, case_mode = "smart_case" }),
+        entry_maker = buffer_lines_entry_maker(vim.api.nvim_get_current_buf()),
     })
 end, { desc = "Text in buffer" })
 vim.keymap.set("n", "<leader>ff", "<cmd>Telescope find_files<CR>", { desc = "File in directory" })
