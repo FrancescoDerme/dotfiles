@@ -1,11 +1,13 @@
-Known problems to work on (December 2026)
+Open problems in this config (December 2026)
 
-Check end-of-file centring in files with long wrapped lines (lua/core/options.lua)
-  scrollEOF was replaced by Neovim 0.13's 'scrolloffpad'. scrollEOF made the view
-  flash in LaTeX files whose paragraphs wrap over several screen rows: its padding
-  moved topline by the cursor's distance from the centre in screen rows, which
-  overshot with wrapped lines, and Neovim's own scrolloff scrolled back, so both
-  scrolls got drawn (two per key in the last paragraph, measured in a 100x40 pty).
-  'scrolloffpad' does the padding inside Neovim's own scrolloff, so there should be
-  one scroll per key, but that hasn't been tested yet. Retest that case; if it still
-  flashes, try "setlocal scrolloffpad=0" for tex.
+Each entry: Problem, Workaround (if there is one yet), Next step. Remove it once fixed.
+
+lualine (lua/plugins/lualine.lua)
+  Problem: the "branch" component looks the branch up on BufEnter from the
+  buffer entered, ignoring ignore_focus, so it blanks while a tuna float has
+  focus. "diff" has the same flaw, which is harmless while ~/cp files are
+  untracked.
+  Workaround: a fmt on "branch" that looks the branch up again from the
+  window lualine draws from.
+  Next step: wait for lualine to skip ignore_focus filetypes on BufEnter,
+  then go back to the plain "branch".
