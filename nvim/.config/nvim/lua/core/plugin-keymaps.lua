@@ -93,6 +93,11 @@ vim.keymap.set("n", "<leader>ff", "<cmd>Telescope find_files<CR>", { desc = "Fil
 vim.keymap.set("n", "<leader>o", "<cmd>Oil<CR>", { desc = "Oil" })
 
 -- LSP
+-- Replaces the deprecated `float = true` option of vim.diagnostic.jump (0.13+)
+local function open_diagnostic_float(_, bufnr)
+    vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+end
+
 local lsp_mappings = {
     { mode = "n", key = "<leader>lg", func = vim.lsp.buf.declaration, desc = "Go to declaration" },
     { mode = "n", key = "<leader>lf", func = "<cmd>Telescope lsp_definitions<CR>", desc = "Show definitions" },
@@ -116,7 +121,7 @@ local lsp_mappings = {
         mode = "n",
         key = "[e",
         func = function()
-            vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR, float = true })
+            vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR, on_jump = open_diagnostic_float })
         end,
         desc = "Error",
     },
@@ -124,7 +129,7 @@ local lsp_mappings = {
         mode = "n",
         key = "]e",
         func = function()
-            vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.ERROR, float = true })
+            vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.ERROR, on_jump = open_diagnostic_float })
         end,
         desc = "Error",
     },
@@ -132,7 +137,7 @@ local lsp_mappings = {
         mode = "n",
         key = "[w",
         func = function()
-            vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.WARN, float = true })
+            vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.WARN, on_jump = open_diagnostic_float })
         end,
         desc = "Warning",
     },
@@ -140,7 +145,7 @@ local lsp_mappings = {
         mode = "n",
         key = "]w",
         func = function()
-            vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.WARN, float = true })
+            vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.WARN, on_jump = open_diagnostic_float })
         end,
         desc = "Warning",
     },
