@@ -79,13 +79,15 @@ return {
                                     return client.name
                                 end)
                                 :totable()
-                            if #names == 0 then
-                                return "LSP OFF"
+                            if #names > 0 then
+                                return "LSP: " .. table.concat(names, ", ")
                             end
-                            return "LSP: " .. table.concat(names, ", ")
+                            -- Enabled globally, but no server handles this filetype
+                            return vim.g.lsp_enabled and "LSP: none" or "LSP OFF"
                         end,
                         color = function()
-                            return { fg = #live_lsp_clients() > 0 and "#98be65" or "#ff6c6b" }
+                            local on = vim.g.lsp_enabled or #live_lsp_clients() > 0
+                            return { fg = on and "#98be65" or "#ff6c6b" }
                         end,
                     },
                     "filetype",

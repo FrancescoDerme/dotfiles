@@ -186,20 +186,7 @@ vim.keymap.set("n", "<leader>ls", function()
     local enable = not vim.iter(servers):any(vim.lsp.is_enabled)
     vim.lsp.enable(servers, enable)
 
-    if not enable then
-        vim.notify("LSP disabled", vim.log.levels.INFO, { title = "LSP system" })
-        return
-    end
-
-    local filetype = vim.bo.filetype
-    local available = vim.iter(servers):any(function(name)
-        local filetypes = vim.lsp.config[name].filetypes
-        return filetypes == nil or vim.list_contains(filetypes, filetype)
-    end)
-
-    if available then
-        vim.notify("LSP enabled", vim.log.levels.INFO, { title = "LSP system" })
-    else
-        vim.notify("No LSP available for this filetype", vim.log.levels.WARN, { title = "LSP system" })
-    end
+    -- Read by the lualine component (the only feedback for this toggle), to tell
+    -- "enabled, but no server for this filetype" apart from "disabled"
+    vim.g.lsp_enabled = enable
 end, { desc = "Toggle LSP" })
