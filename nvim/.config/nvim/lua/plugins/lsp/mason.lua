@@ -38,7 +38,7 @@ return {
                 "stylua",
 
                 -- Markdown
-                "prettierd",
+                "rumdl",
 
                 -- Latex
                 "texlab",

@@ -1,0 +1,14 @@
+# rumdl formats markdown on save (conform.nvim). Unlike Prettier it does not reprint the file:
+# it only fixes what its rules flag, so tables and emphasis markers are left as written.
+# All default rules are on except those below, which rewrote hand-written notes.
+[global]
+disable = [
+    "MD005", # list indentation consistency: re-indents lines under a "P1." item
+    "MD007", # unordered list indentation: same
+    "MD032", # blank lines around lists: same
+    "MD011", # "reversed link": turns code like f(...)[0] into f[0](...)
+    "MD034", # bare email: wraps filenames like a_E@N.error in <>
+    "MD038", # spaces inside code spans: strips meaningful spaces (`CXXFLAGS = `)
+    "MD040", # fence language: adds "text" to every bare code fence
+    "MD076", # blank line between list items
+]

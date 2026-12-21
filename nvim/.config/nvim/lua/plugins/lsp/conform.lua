@@ -4,16 +4,7 @@ return {
     config = function()
         local conform = require("conform")
 
-        -- Prettier takes ~1s on long markdown files (more on prettierd's start)
-        local slow_filetypes = { markdown = true }
-
-        local function format_opts(bufnr)
-            return {
-                lsp_format = "fallback",
-                async = false,
-                timeout_ms = slow_filetypes[vim.bo[bufnr].filetype] and 3000 or 1000,
-            }
-        end
+        local format_opts = { lsp_format = "fallback", async = false, timeout_ms = 1000 }
 
         conform.setup({
             formatters_by_ft = {
@@ -21,18 +12,18 @@ return {
                 cmake = { "cmake_format" },
                 python = { "ruff_organize_imports", "ruff_format" },
                 lua = { "stylua" },
-                markdown = { "prettierd", "prettier", stop_after_first = true },
+                markdown = { "rumdl" },
             },
-            -- clang-format and stylua read their style from ~/.clang-format and ~/.stylua.toml
-            -- (the clang-format and stylua packages in the dotfiles)
+            -- clang-format, stylua and rumdl read their style from ~/.clang-format, ~/.stylua.toml
+            -- and ~/.config/rumdl/rumdl.toml (the clang-format, stylua and rumdl packages in the
+            -- dotfiles). rumdl replaces Prettier, which reprints the whole file: it padded every
+            -- table column and re-indented hand-written lists
 
-            format_on_save = function(bufnr)
-                return format_opts(bufnr)
-            end,
+            format_on_save = format_opts,
         })
 
         vim.keymap.set({ "n", "v" }, "<leader>p", function()
-            conform.format(format_opts(0))
+            conform.format(format_opts)
         end, { desc = "Format" })
     end,
 }
