@@ -71,6 +71,10 @@ vim.opt.cursorline = true
 -- A high number makes the cursor stay in the middle of the screen
 vim.opt.scrolloff = 999
 
+-- Keep it in the middle at the end of the file too, by padding past the last line
+-- (Neovim 0.13+). Windows that set their own scrolloff to 0, like tuna's lists, get no padding.
+vim.opt.scrolloffpad = 1
+
 -- Don't show partially-completed commands in the bottom-right corner
 vim.opt.showcmd = false
 
