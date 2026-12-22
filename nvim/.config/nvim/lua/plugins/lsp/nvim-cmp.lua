@@ -22,6 +22,21 @@ return {
         -- loads vscode style snippets from installed plugins (e.g. friendly-snippets)
         require("luasnip.loaders.from_vscode").lazy_load()
 
+        -- Silence the deprecation warning of stylize_markdown (see TODO.txt)
+        local stylize_markdown = vim.lsp.util.stylize_markdown
+        if stylize_markdown then
+            vim.lsp.util.stylize_markdown = function(...)
+                local deprecate = vim.deprecate
+                vim.deprecate = function() end
+                local ok, result = pcall(stylize_markdown, ...)
+                vim.deprecate = deprecate
+                if not ok then
+                    error(result, 0)
+                end
+                return result
+            end
+        end
+
         cmp.setup({
             performance = {
                 -- Limit the computed results for speed

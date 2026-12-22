@@ -11,3 +11,12 @@ lualine (lua/plugins/lualine.lua)
   window lualine draws from.
   Next step: wait for lualine to skip ignore_focus filetypes on BufEnter,
   then go back to the plain "branch".
+
+nvim-cmp (lua/plugins/lsp/nvim-cmp.lua)
+  Problem: the documentation popup is drawn with
+  vim.lsp.util.stylize_markdown, deprecated in Neovim 0.13 and due for
+  removal in 0.14, when the popup will break.
+  Workaround: a wrapper around stylize_markdown that silences its
+  deprecation warning, and only that one.
+  Next step: wait for nvim-cmp to stop calling it (check before updating to
+  0.14), then delete the wrapper.
