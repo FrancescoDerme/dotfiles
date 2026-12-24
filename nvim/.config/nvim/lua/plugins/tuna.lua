@@ -19,6 +19,9 @@ return {
                         "-Wextra",
                         "-Wshadow",
                         "-fsanitize=address,undefined",
+                        -- Fill uninitialized locals with garbage, so reading one shows up on the samples
+                        -- instead of finding a lucky 0 (the precompiled header works with or without it).
+                        "-ftrivial-auto-var-init=pattern",
                         "-D_GLIBCXX_DEBUG",
                         -- -O1 as the sanitizers recommend.
                         "-O1",

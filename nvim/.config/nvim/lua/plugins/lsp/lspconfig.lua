@@ -64,6 +64,8 @@ return {
 
         -- Lua
         vim.lsp.config("lua_ls", {
+            -- Leave out the default .stylua.toml: ~/.stylua.toml would make ~ the workspace
+            root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
             exit_timeout = 0,
             settings = {
                 ["Lua"] = {
